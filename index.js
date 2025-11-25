@@ -3,60 +3,68 @@
 const express = require("express");
 const app = express();
 
+let categories = ['funnyJoke', 'lameJoke'];
+
+let funnyJoke = [
+  {
+    'joke': 'Dlaczego komputer poszedł do lekarza?',
+    'response': 'Bo złapał wirusa!'
+  },
+  {
+    'joke': 'Dlaczego komputer nie może być głodny?',
+    'response': 'Bo ma pełen dysk!'
+  },
+  {
+    'joke': 'Co mówi jeden bit do drugiego?',
+    'response': '„Trzymaj się, zaraz się przestawiamy!”'
+  },
+  {
+    'joke': 'Dlaczego szkielet nie poszedł na randkę?',
+    'response': '„Bo dał ciała!”'
+  }
+];
+let lameJoke = [
+  {
+    'joke': 'Dlaczego programiści preferują noc?',
+    'response': 'Bo w nocy jest mniej bugów do łapania!'
+  },
+  {
+    'joke': 'Jak nazywa się bardzo szybki programista?',
+    'response': 'Błyskawiczny kompilator!'
+  }
+]
+
+
 // define endpoint for exercise 1 here
-app.get("/math/circle/:r", (req, res) => {
-  const r = parseFloat(req.params.r);
-
-  if (isNaN(r) || r < 0) {
-    return res.status(400).json({ error: "Invalid radius" });
-  }
-
-  const area = (Math.PI * r * r).toFixed(2);
-  const circumference = (2 * Math.PI * r).toFixed(2);
-
+app.get("/jokebook/categories", (req, res) => {
   res.json({
-    area,
-    circumference,
+    categories,
   });
 });
 
-app.get("/math/rectangle/:width/:height", (req, res) => {
-  const w = parseFloat(req.params.width);
-  const h = parseFloat(req.params.height);
-
-  if (isNaN(w) || w < 0) {
-    return res.status(400).json({ error: "Invalid width" });
+app.get("/jokebook/joke/:category", (req, res) => {
+  const category = req.params.category;
+  
+  if (!categories.includes(category)) {
+    return res.json({ error: `no jokes for category ${category}` });
   }
 
-  if (isNaN(h) || h < 0) {
-    return res.status(400).json({ error: "Invalid height" });
-  }
-
-  const area = (w * h).toFixed(2);
-  const perimeter = (2 * w + 2 * h).toFixed(2);
-
-  res.json({
-    area,
-    perimeter,
-  });
+  const jokes = category === 'funnyJoke' ? funnyJoke : lameJoke;
+  const random = jokes[Math.floor(Math.random() * jokes.length)];
+  
+  res.json(random);
 });
 
-app.get('/math/power/:base/:exponent', (req, res) => {
-  const base = parseFloat(req.params.base);
-  const exponent = parseFloat(req.params.exponent);
+app.get("/jokebook/alljokes/:category", (req, res) => {
+  const category = req.params.category;
 
-  if (isNaN(base) || isNaN(exponent)) {
-    return res.status(400).json({ error: 'Invalid input' });
+  if (!categories.includes(category)) {
+    return res.json({ error: `no jokes for category ${category}` });
   }
 
-  const result = Math.pow(base, exponent);
-  const response = { result };
+  const jokes = category === 'funnyJoke' ? funnyJoke : lameJoke;
 
-  if (req.query.root === 'true') {
-    const root = Math.sqrt(base);
-    response.root = root;
-  }
-  res.json(response);
+  res.json(jokes);
 });
 
 const PORT = process.env.PORT || 5000;
